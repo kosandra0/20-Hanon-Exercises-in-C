@@ -14,14 +14,27 @@ Practice site for the 20 Hanon exercises in C from *The Virtuoso Pianist, Part I
 - **Mark as learned** for each exercise. Your marks are saved in your own browser only.
 - **Print view** for the letter notes.
 
+## Practice with your piano
+
+Connect a digital piano or keyboard with a USB cable, open an exercise, and press **Connect piano**. Your browser asks for permission once.
+
+- **It waits for you.** The next key lights up with its finger number. A right note turns green and moves on. A wrong note turns red, and the page tells you which key and finger to use.
+- **Right hand, left hand or both hands**, for the whole exercise or one measure on repeat.
+- **Piano sound** from the page. Turn it off if your piano makes its own sound.
+- **Results:** how many notes were right the first time, your speed, and the measures to practice again. Your best results stay in your own browser.
+
+It works in Chrome and Edge on a computer. Without a piano, you can tap the keys on the screen.
+
 ## Files
 
 | Path | What it is |
 |---|---|
-| `index.html` | The whole website. It works offline once the videos are next to it. |
+| `index.html` | The whole website. It works offline with the `videos` and `sound` folders next to it. |
 | `videos/Hanon 01.mp4` to `Hanon 20.mp4` | The 20 practice videos. |
+| `sound/piano.js` | The piano sounds for the practice part. |
 | `source/hanon.json` | The notes, fingers and remarks for all 20 exercises. |
-| `source/page.py` | Builds `index.html` from `hanon.json`. |
+| `source/page.py` | Builds the page from `hanon.json`, `practice.css` and `practice.js`. |
+| `source/practice.js`, `source/practice.css` | The practice part. |
 | `source/video.py` | Makes the videos. It needs ffmpeg, Python with numpy and Pillow, and a folder of piano samples (not included). |
 | `source/check.py` | Checks the videos against `hanon.json`. |
 
@@ -33,7 +46,7 @@ python source/video.py "<piano samples folder>" <work folder> [numbers]
 python source/check.py [numbers]
 ```
 
-`page.py` writes `index.html` one folder up from `source/`. `video.py` writes the videos to `videos/`.
+`page.py` writes `Hanon-Exercises in C.html` one folder up from `source/`. It is published here as `index.html`. `video.py` writes the videos to `videos/`.
 
 ## Notes on the music
 
@@ -45,4 +58,4 @@ python source/check.py [numbers]
 
 - Exercises: C. L. Hanon, *The Virtuoso Pianist*, Part I (1873), public domain.
 - Note and finger data checked against a scanned edition, and a digital draft from the Mutopia Project edition by Steve Taylor and Javier Ruiz-Alma, licensed under CC BY-SA 4.0.
-- Piano sound: Salamander Grand Piano samples, used by the scripts only; the samples are not included in this repository.
+- Piano sound: Salamander Grand Piano by Alexander Holm, CC BY 3.0. The sounds in `sound/piano.js` are shortened and converted to mono.

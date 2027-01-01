@@ -1,4 +1,4 @@
-"""Builds ../index.html from hanon.json. usage: page.py"""
+"""Builds "../Hanon-Exercises in C.html" from hanon.json, practice.css and practice.js. usage: page.py"""
 import json,os
 HERE=os.path.dirname(os.path.abspath(__file__)); D=json.load(open(HERE+'/hanon.json',encoding='utf-8'))
 DATA=json.dumps(D,ensure_ascii=False,separators=(',',':'))
@@ -55,9 +55,10 @@ h2{font-size:27px;margin:40px 0 4px}.shape{display:grid;grid-template-columns:1f
 @media(max-width:480px){.n{font-size:16px;gap:2px;height:50px;flex-direction:column}.n em{width:19px;height:19px;line-height:19px;font-size:12.5px}.m{grid-template-columns:26px minmax(0,1fr)}.row{gap:3px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media print{h2,.tip{break-after:avoid}:root{color-scheme:light;--mist:#e8f1f0;--sheet:#f8fbfa;--ink:#1c363c;--soft:#4f6c71;--line:#c9dad8;--right:#a8455b;--right-pale:#f6dfe4;--left:#26658f;--left-pale:#d7e8f3;--reed:#3f7466;--chip:#fff;--trace:#a9c6c0;--node:#1c363c;--nodetext:#fff;--off1:#dde6e6;--off2:#f1f5f5}@page{size:A4;margin:11mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{display:block;background:#fff;font-size:12px}nav,.stage,.foot,.title .btn,.hands,#watch,.credit,.scr{display:none}main{padding:0;border:0;background:#fff}h1{font-size:28px}h2{font-size:18px;margin-top:12px}.measures{grid-template-columns:1fr 1fr;gap:4px 16px;margin-top:6px}.m{break-inside:avoid;padding:2px 0}.m.on{background:none}.n{height:25px;font-size:13px}.n em{width:16px;height:16px;line-height:16px;font-size:11px}.m>i{font-size:14px;padding-top:4px}.shape{grid-template-columns:1fr 1fr!important}.shape svg{max-height:150px}}
-</style></head><body>
+__PCSS__</style></head><body>
 <nav aria-label="Exercises"><p class="book">Hanon in C</p><p class="sub" id="count"></p><select id="pick" aria-label="Choose an exercise"></select><ol id="list"></ol></nav>
 <main><div class="wrap" id="page"></div></main>
+<script src="sound/piano.js"></script>
 <script>
 const D=__DATA__,L=['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B'],nm=p=>L[p%12],oct=p=>Math.floor(p/12)-1,st=p=>Math.floor(p/12)*7+[0,0,1,1,2,3,3,4,4,5,5,6][p%12];
 const LEAD=4.8,BAR=2.4,$=s=>document.querySelector(s);let K=1,hands='both',speed=1,loop=null,raf=0,lastM=-1,lastS=-1;
@@ -87,14 +88,15 @@ function render(){const d=D[K],up=[...Array(d.turn).keys()],dn=[...Array(d.n-d.t
  <button class="btn" id="loop" aria-pressed="false">${I.loop}<span>Repeat measure</span></button>
  <div class="grp push"><button class="ic" id="mute" aria-label="Mute" title="Sound on or off (M)">${I.vol}</button><input id="vol" type="range" min="0" max="1" step="0.05" aria-label="Volume"><button class="ic" id="full" aria-label="Full screen" title="Full screen (F)">${I.full}</button></div></div>
  <div class="ctl speed"><b id="spl">Speed</b><div class="seg" role="group" aria-labelledby="spl">${[.5,.75,1,1.25,1.5,2,3,4].map(x=>`<button class="btn sp" data-s="${x}" aria-pressed="${x===speed}">${x}x</button>`).join('')}</div><span id="bpm">${speed*50} bpm</span></div></div></div></section>
+ ${coach(d)}
  <section id="notes" class="${hands==='both'?'':'only-'+hands}"><h2>Letter notes</h2><p class="keyline"><span>Letter, then finger number. Thumb is 1, little finger is 5. <span class="scr">Select a measure to hear it.</span></span></p>
  <div class="bar hands"><div class="seg" role="group" aria-label="Hands shown">${[['both','Both hands'],['rh','Right hand'],['lh','Left hand']].map(([h,t])=>`<button class="btn hd" data-h="${h}" aria-pressed="${h===hands}">${t}</button>`).join('')}</div></div>
  <h2>Going up</h2><p class="tip">Start with the right hand on ${range(d,0,1,'rh')} and the left hand on ${range(d,0,1,'lh')}.</p><div class="measures">${up.map(m=>card(d,m)).join('')}</div>
  <h2>Coming down</h2><p class="tip">Start with the right hand on ${range(d,d.turn,d.n,'rh')} and the left hand on ${range(d,d.turn,d.n,'lh')}.</p><div class="measures">${dn.map(m=>card(d,m)).join('')}</div>
  <h2>Last note</h2><p class="tip">Your sheet repeats the whole exercise once before this note. Hold it for two beats.</p><div class="end"><p class="rh" style="background:var(--right-pale);color:var(--right)">Right hand ${d.end.rh.map(p=>nm(p)+oct(p)).join(' + ')}</p><p class="lh" style="background:var(--left-pale);color:var(--left)">Left hand ${d.end.lh.map(p=>nm(p)+oct(p)).join(' + ')}</p></div></section>
  <div class="foot">${K>1?`<button class="btn" data-go="${K-1}">${I.left}<span>Exercise ${K-1}</span></button>`:'<span></span>'}${K<20?`<button class="btn" data-go="${K+1}"><span>Exercise ${K+1}</span>${I.right}</button>`:''}</div>
- <p class="credit">C. L. Hanon, The Virtuoso Pianist, Part 1 (1873). Notes and fingers checked against your 20 PDF sheets. Digital draft from the Mutopia Project edition by Steve Taylor and Javier Ruiz-Alma, CC BY-SA 4.0.</p>`;
- const v=$('#v');v.playbackRate=speed;v.defaultPlaybackRate=speed;v.onerror=()=>$('#verr').hidden=false;v.volume=volume;v.muted=muted;v.onplay=()=>{cancelAnimationFrame(raf);ui();follow()};v.onpause=v.onended=ui;v.onseeked=v.ontimeupdate=v.onloadedmetadata=()=>mark();v.onvolumechange=sound;v.onclick=toggle;seekbar();sound();mark();document.title=`Hanon ${K} in C`;nav()}
+ <p class="credit">C. L. Hanon, The Virtuoso Pianist, Part 1 (1873). Notes and fingers checked against your 20 PDF sheets. Digital draft from the Mutopia Project edition by Steve Taylor and Javier Ruiz-Alma, CC BY-SA 4.0. Piano sound: Salamander Grand Piano by Alexander Holm, CC BY 3.0.</p>`;
+ const v=$('#v');v.playbackRate=speed;v.defaultPlaybackRate=speed;v.onerror=()=>$('#verr').hidden=false;v.volume=volume;v.muted=muted;v.onplay=()=>{cancelAnimationFrame(raf);ui();follow()};v.onpause=v.onended=ui;v.onseeked=v.ontimeupdate=v.onloadedmetadata=()=>mark();v.onvolumechange=sound;v.onclick=toggle;seekbar();sound();mark();coachInit();document.title=`Hanon ${K} in C`;nav()}
 const now=()=>Math.floor(($('#v').currentTime-LEAD+.01)/BAR),fit=m=>Math.min(D[K].n-1,Math.max(0,m));
 function toggle(){const v=$('#v');v.paused?v.play().catch(()=>{}):v.pause()}
 function jump(m){m=fit(m);if(loop!==null)loop=m;$('#v').currentTime=LEAD+m*BAR;ui();mark()}
@@ -103,18 +105,18 @@ function ui(){const v=$('#v'),p=$('#play'),on=!v.paused&&!v.ended;if(p.dataset.o
 function sound(){const v=$('#v'),x=$('#vol'),q=v.muted||v.volume===0;volume=v.volume;muted=v.muted;x.value=q?0:v.volume;x.style.setProperty('--p',x.value*100+'%');$('#mute').innerHTML=q?I.off:I.vol;$('#mute').setAttribute('aria-label',q?'Turn sound on':'Mute')}
 function full(){document.fullscreenElement?document.exitFullscreen():$('.stage').requestFullscreen().catch(()=>{})}
 document.addEventListener('fullscreenchange',()=>{const b=$('#full'),f=!!document.fullscreenElement;b.innerHTML=f?I.small:I.full;b.setAttribute('aria-label',f?'Leave full screen':'Full screen')});
-const say=(d,t)=>t<LEAD?'Count-in':t>=LEAD+d.n*BAR?'Last note':'Measure '+(Math.floor((t-LEAD+.01)/BAR)+1);
-function seekbar(){const k=$('#seek'),d=D[K],at=e=>{const b=k.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-b.left)/b.width))*len(d)},tip=e=>{const t=at(e),x=$('.tipm');x.textContent=say(d,t);x.style.left=pc(d,t)+'%'};
+const place=(d,t)=>t<LEAD?'Count-in':t>=LEAD+d.n*BAR?'Last note':'Measure '+(Math.floor((t-LEAD+.01)/BAR)+1);
+function seekbar(){const k=$('#seek'),d=D[K],at=e=>{const b=k.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-b.left)/b.width))*len(d)},tip=e=>{const t=at(e),x=$('.tipm');x.textContent=place(d,t);x.style.left=pc(d,t)+'%'};
  const go=e=>{const t=Math.min(at(e),len(d)-.05);if(loop!==null){loop=fit(Math.floor((t-LEAD)/BAR));$('#v').currentTime=LEAD+loop*BAR;ui()}else $('#v').currentTime=t;mark();tip(e)};
  k.onpointerdown=e=>{if(e.button)return;k.setPointerCapture(e.pointerId);k.classList.add('drag');go(e)};k.onpointermove=e=>k.classList.contains('drag')?go(e):tip(e);k.onpointerup=k.onpointercancel=()=>k.classList.remove('drag')}
-function mark(){const v=$('#v'),d=D[K];if(!v)return;const c0=v.currentTime,p0=pc(d,c0)+'%';$('.fill').style.width=p0;$('.knob').style.left=p0;const w=say(d,c0);$('#wm').textContent=w.startsWith('M')?w+' of '+d.n:w;$('#wt').textContent=clock(c0)+' / '+clock(len(d));$('#seek').setAttribute('aria-valuenow',Math.max(0,Math.min(d.n+1,now()+1)));$('#seek').setAttribute('aria-valuetext',w);const t=v.currentTime-LEAD+.01,m=Math.floor(t/BAR),s=Math.floor(t/.3);
+function mark(){const v=$('#v'),d=D[K];if(!v)return;const c0=v.currentTime,p0=pc(d,c0)+'%';$('.fill').style.width=p0;$('.knob').style.left=p0;const w=place(d,c0);$('#wm').textContent=w.startsWith('M')?w+' of '+d.n:w;$('#wt').textContent=clock(c0)+' / '+clock(len(d));$('#seek').setAttribute('aria-valuenow',Math.max(0,Math.min(d.n+1,now()+1)));$('#seek').setAttribute('aria-valuetext',w);const t=v.currentTime-LEAD+.01,m=Math.floor(t/BAR),s=Math.floor(t/.3);
  if(m!==lastM){document.querySelectorAll('.m.on').forEach(e=>e.classList.remove('on'));const c=t>=0&&document.querySelector(`.m[data-m="${m}"]`);if(c)c.classList.add('on');lastM=m}
  if(s!==lastS){document.querySelectorAll('.n.now').forEach(e=>e.classList.remove('now'));const c=t>=0&&document.querySelector(`.m[data-m="${m}"]`);if(c)c.querySelectorAll('.row').forEach(r=>r.querySelectorAll('.n')[s-m*8].classList.add('now'));lastS=s}}
 function follow(){const v=$('#v');if(!v||v.paused)return;if(loop!==null&&(v.currentTime>=LEAD+(loop+1)*BAR-.03||v.currentTime<LEAD+loop*BAR-.3))v.currentTime=LEAD+loop*BAR;mark();raf=requestAnimationFrame(follow)}
 function go(){const k=+location.hash.slice(1);K=k>=1&&k<=20?k:1;render();scrollTo(0,0)}
 addEventListener('hashchange',go);$('#pick').onchange=e=>location.hash=e.target.value;
 $('#page').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=$('#v');
- if(e.detail)b.blur();
+ if(e.detail)b.blur();if(b.classList.contains('k')||coachClick(b))return;if(PR&&b.dataset.m!==undefined){begin(+b.dataset.m);$('#psay').scrollIntoView({block:'center'});return}
  if(b.dataset.m!==undefined){jump(+b.dataset.m);v.play().catch(()=>{})}
  else if(b.dataset.s){speed=+b.dataset.s;v.playbackRate=v.defaultPlaybackRate=speed;$('#bpm').textContent=speed*50+' bpm';document.querySelectorAll('.sp').forEach(x=>x.setAttribute('aria-pressed',x===b))}
  else if(b.dataset.h){hands=b.dataset.h;$('#notes').className=hands==='both'?'':'only-'+hands;document.querySelectorAll('.hd').forEach(x=>x.setAttribute('aria-pressed',x===b))}
@@ -125,7 +127,10 @@ $('#page').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  else if(b.id==='loop'){loop=loop===null?fit(now()):null;ui()}});
 $('#page').addEventListener('input',e=>{if(e.target.id==='vol'){const v=$('#v');v.volume=+e.target.value;v.muted=false}});
 addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.target.closest('select,input'))return;const k=e.key.toLowerCase();
+ if(PR&&['escape','arrowleft','arrowright',' '].includes(k)){if(k===' '&&e.target.closest('button,a'))return;e.preventDefault();if(k==='escape')halt('Practice stopped.');else if(k!==' ')pmove(k==='arrowleft'?-1:1);return}
  if(k===' '&&!e.target.closest('button,a')){e.preventDefault();toggle()}else if(k==='arrowleft'||k==='arrowright'){e.preventDefault();jump(now()+(k==='arrowleft'?-1:1))}else if(k==='m')$('#v').muted=!$('#v').muted;else if(k==='f')full()});
-go();
+__PJS__go();
 </script></body></html>'''
-open(os.path.join(os.path.dirname(HERE),'index.html'),'w',encoding='utf-8').write(HTML.replace('__DATA__',DATA)); print('index.html written',len(HTML)+len(DATA))
+R=lambda f:open(HERE+'/'+f,encoding='utf-8').read()
+OUT=HTML.replace('__PCSS__',R('practice.css')).replace('__PJS__',R('practice.js')).replace('__DATA__',DATA)
+open(os.path.join(os.path.dirname(HERE),'Hanon-Exercises in C.html'),'w',encoding='utf-8',newline='\n').write(OUT); print('page written',len(OUT))      # published as index.html
