@@ -1,0 +1,5 @@
+MASTER_DEVELOPMENT.md
+*.pdf
+Hanon-Exercises*.html
+*.wav
+__pycache__/
